@@ -25,7 +25,7 @@ services:
     name: reserva-espacios-web
     runtime: static
     buildCommand: |
-      printf 'window.API_URL = "https://reserva-espacios-api.onrender.com";\n' > frontend/api-url.js
+      printf 'window.API_URL = "https://reserva-espacios-api-z5ky.onrender.com";\n' > frontend/api-url.js
     staticPublishPath: ./frontend
 
 databases:
