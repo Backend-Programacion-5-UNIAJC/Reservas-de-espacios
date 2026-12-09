@@ -59,25 +59,22 @@ Abre `http://localhost:5500`. Para ejecutar base de datos y API en Docker en lug
 | `DATABASE_URL` | Conexión de la API a PostgreSQL | `postgresql://academia:academia123@localhost:5433/academia_db` |
 | `DATABASE_URL_TEST` | Base aislada de pruebas; debe terminar en `_test` | `postgresql://academia:academia123@localhost:5433/academia_db_test` |
 | `JWT_SECRET` | Firma de tokens; usa una clave privada en producción | Reemplaza el valor de `.env.example` |
-| `ADMIN_EMAIL` | Correo de la cuenta administradora creada por el seed | `admin@example.edu` |
-| `ADMIN_PASSWORD` | Contraseña local de la cuenta administradora | Define una clave privada en `.env` |
+| `admin@reservas.edu` | Correo de la cuenta administradora creada por el seed.
+| `Clave123*` | Contraseña local de la cuenta administradora 
 | `CORS_ORIGIN` | Orígenes web permitidos, separados por coma | `http://localhost:5500,http://127.0.0.1:5500` |
 | `PORT` | Puerto HTTP | `3000` |
 
-No publiques `.env`, contraseñas ni claves reales. `.env.example` contiene solo valores de desarrollo.
 
 ## Cuentas demo
 
-`npm run seed` se puede ejecutar varias veces y crea tres espacios de ejemplo y una cuenta para cada rol. Las cuentas `USER`, `STUDENT` e `INSTRUCTOR` usan la contraseña `ReservasDemo123!`; configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` para crear o actualizar el administrador. El seed actualiza la contraseña del administrador cada vez que se ejecuta.
+`npm run seed` se puede ejecutar varias veces y crea tres espacios de ejemplo y una cuenta para cada rol. Las cuentas `STUDENT` e `INSTRUCTOR` usan la contraseña `Clave123*!`. 
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| USER | `usuario@reservas.test` | `ReservasDemo123!` |
-| STUDENT | `estudiante@reservas.test` | `ReservasDemo123!` |
-| INSTRUCTOR | `instructor@reservas.test` | `ReservasDemo123!` |
-| Administrador | El valor de `ADMIN_EMAIL` | El valor de `ADMIN_PASSWORD` |
+| STUDENT | `estudiante@reservas.edu` | `Clave123*` |
+| INSTRUCTOR | `instructor@reservas.edu` | `Clave123*` |
+| Administrador | `admin@reservas.edu` | `Clave123*` |
 
-No uses las credenciales demo en un entorno público.
 
 ## Pruebas y compilación
 
@@ -161,7 +158,7 @@ El archivo [`render.yaml`](render.yaml) define la base PostgreSQL, la API Docker
 
 1. Sube el proyecto a GitHub e inicia sesión en [Render](https://dashboard.render.com).
 2. Selecciona **New > Blueprint**, conecta este repositorio y confirma la creación de los tres servicios.
-3. En la configuración inicial, define `ADMIN_EMAIL` y `ADMIN_PASSWORD` como credenciales de prueba. Render genera `JWT_SECRET` y conecta la base mediante `DATABASE_URL`.
+3. En la configuración inicial, define `admin@reservas.edu` y `Clave123*` como credenciales de prueba. Render genera `JWT_SECRET` y conecta la base mediante `DATABASE_URL`.
 4. Copia la URL externa de PostgreSQL que muestra Render y, desde PowerShell en la raíz del proyecto, ejecuta el seed contra esa base. Reemplaza los valores entre comillas; no compartas ni guardes la URL externa en Git:
 
    ```powershell
