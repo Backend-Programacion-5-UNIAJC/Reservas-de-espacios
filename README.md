@@ -157,7 +157,7 @@ Las migraciones históricas de academia se conservan para no borrar datos existe
 
 ## Publicación y entrega
 
-El archivo [`render.yaml`](render.yaml) define la base PostgreSQL, la API Docker y el frontend estático para Render. Para desplegar:
+El archivo [`render.yaml`](render.yaml) define la base PostgreSQL, la API Docker y el frontend estático para Render. El despliegue actual ya está activo. Para crear otra instancia:
 
 1. Sube el proyecto a GitHub e inicia sesión en [Render](https://dashboard.render.com).
 2. Selecciona **New > Blueprint**, conecta este repositorio y confirma la creación de los tres servicios.
@@ -172,9 +172,9 @@ El archivo [`render.yaml`](render.yaml) define la base PostgreSQL, la API Docker
    Remove-Item Env:DATABASE_URL, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD
    ```
 
-5. Verifica `https://reserva-espacios-api-z5ky.onrender.com/health` y `https://reserva-espacios-api-z5ky.onrender.com/api-docs`; abre también el frontend en `https://reserva-espacios-web.onrender.com`.
+5. El despliegue actual está comprobado: [`/health`](https://reserva-espacios-api-z5ky.onrender.com/health) responde correctamente, Swagger está disponible en [`/api-docs`](https://reserva-espacios-api-z5ky.onrender.com/api-docs) y el frontend está publicado en https://reserva-espacios-web.onrender.com.
 6. Si Render asigna dominios distintos a los indicados en el Blueprint, actualiza `CORS_ORIGIN` de la API y la URL generada en la configuración de frontend, y vuelve a desplegar.
 
 El seed crea las cuentas de prueba de `USER`, `STUDENT` e `INSTRUCTOR` y crea el administrador con los valores de entorno indicados. La contraseña del administrador de este ejemplo es solo para la demostración; usa una distinta si el servicio va a contener datos reales.
 
-Las URLs anteriores son las esperadas por los nombres del Blueprint, no enlaces activos hasta que se complete la publicación. Los servicios gratuitos de Render pueden entrar en reposo y su base de datos gratuita tiene límites de retención; consulta el plan vigente antes de usarlo con datos reales. No cargues datos personales ni uses contraseñas personales en el entorno de demostración.
+Los servicios gratuitos de Render pueden entrar en reposo y su base de datos gratuita tiene límites de retención; consulta el plan vigente antes de usarlo con datos reales. No cargues datos personales ni uses contraseñas personales en el entorno de demostración.
