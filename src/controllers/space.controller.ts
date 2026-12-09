@@ -1,75 +1,30 @@
 import { Request, Response } from 'express';
-import * as spaceRepository from '../repositories/space.repository';
+import { AuthUser } from '../models/user.model';
+import { IdParams } from '../schemas/common.schema';
+import { ListSpacesQuery } from '../schemas/space.schema';
+import * as spaceService from '../services/space.service';
 
-export const getSpaces = async (_req: Request, res: Response) => {
-  try {
-    const spaces = await spaceRepository.findAllSpaces();
-    res.status(200).json(spaces);
-  } catch (error) {
-    res.status(500).json({ error: 'Error al obtener los espacios' });
-  }
-};
+export async function getSpaces(_req: Request, res: Response) {
+  const { spaces, total } = await spaceService.listSpaces(res.locals.query as ListSpacesQuery);
+  res.set('X-Total-Count', String(total)).status(200).json(spaces);
+}
 
-export const getSpaceById = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-    const space = await spaceRepository.findSpaceById(id);
+export async function getSpace(_req: Request, res: Response) {
+  const { id } = res.locals.params as IdParams;
+  res.status(200).json(await spaceService.getSpace(id));
+}
 
-    if (!space) {
-      return res.status(404).json({ error: 'Espacio no encontrado' });
-    }
+export async function createSpace(req: Request, res: Response) {
+  res.status(201).json(await spaceService.createSpace(req.body, res.locals.user as AuthUser));
+}
 
-    res.status(200).json(space);
-  } catch (error) {
-    res.status(500).json({ error: 'Error al buscar el espacio' });
-  }
-};
+export async function updateSpace(req: Request, res: Response) {
+  const { id } = res.locals.params as IdParams;
+  res.status(200).json(await spaceService.updateSpace(id, req.body, res.locals.user as AuthUser));
+}
 
-export const createSpace = async (req: Request, res: Response) => {
-  try {
-    const { name, capacity, location } = req.body;
-    const newSpace = await spaceRepository.createSpace({
-      name,
-      capacity: Number(capacity),
-      location,
-    });
-    res.status(201).json(newSpace);
-  } catch (error) {
-    res.status(500).json({ error: 'Error al crear el espacio' });
-  }
-};
-
-export const updateSpace = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-    const { name, capacity, location } = req.body;
-    const updated = await spaceRepository.updateSpace(id, {
-      ...(name !== undefined && { name }),
-      ...(capacity !== undefined && { capacity: Number(capacity) }),
-      ...(location !== undefined && { location }),
-    });
-
-    if (!updated) {
-      return res.status(404).json({ error: 'Espacio no encontrado' });
-    }
-
-    res.status(200).json(updated);
-  } catch (error) {
-    res.status(500).json({ error: 'Error al actualizar el espacio' });
-  }
-};
-
-export const deleteSpace = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-    const deleted = await spaceRepository.removeSpace(id);
-
-    if (!deleted) {
-      return res.status(404).json({ error: 'Espacio no encontrado' });
-    }
-
-    res.status(204).send();
-  } catch (error) {
-    res.status(500).json({ error: 'Error al eliminar el espacio' });
-  }
-};
+export async function deleteSpace(req: Request, res: Response) {
+  const { id } = res.locals.params as IdParams;
+  await spaceService.deleteSpace(id, res.locals.user as AuthUser);
+  res.status(204).send();
+}

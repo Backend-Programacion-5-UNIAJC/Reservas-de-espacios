@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b50">
+  <title>Reserva de Espacios</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="login-view" class="login-page">
+    <section class="login-banner" aria-label="Reserva de Espacios">
+      <a class="brand" href="#" aria-label="Reserva de Espacios, inicio">
+        <span class="brand-icon">RE</span>
+        <span>RESERVA DE<br>ESPACIOS</span>
+      </a>
+
+      <div class="banner-content">
+        <span class="eyebrow">PLATAFORMA UNIVERSITARIA</span>
+        <h1>Encuentra el espacio ideal para tus actividades.</h1>
+        <p>Consulta los espacios académicos disponibles y organiza tus reservas desde un solo lugar.</p>
+        <div class="banner-features">
+          <div><span class="feature-icon">▤</span><span>Espacios para cada actividad</span></div>
+          <div><span class="feature-icon">◷</span><span>Horarios claros y organizados</span></div>
+          <div><span class="feature-icon">✓</span><span>Reservas simples y seguras</span></div>
+        </div>
+      </div>
+      <span class="banner-footer">Plataforma Reserva de Espacios</span>
+    </section>
+
+    <section class="login-section">
+      <div class="login-card">
+        <span class="mobile-brand">RE</span>
+        <div id="login-panel">
+          <span class="eyebrow">BIENVENIDO</span>
+          <h2>Iniciar sesión</h2>
+          <p class="login-description">Ingresa tus credenciales para continuar.</p>
+
+          <form id="login-form">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" placeholder="usuario@universidad.edu.co" autocomplete="username" required>
+
+            <label for="password">Contraseña</label>
+            <div class="password-wrapper">
+              <input id="password" name="password" type="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+              <button id="toggle-password" class="show-password" type="button" aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+
+            <p id="login-message" class="success-message" role="status" hidden></p>
+            <p id="login-error" class="error-message" role="alert" hidden></p>
+            <button class="login-button" type="submit">
+              <span id="login-button-label">Ingresar a la plataforma</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <div class="login-help">
+            <strong>¿Problemas para ingresar?</strong>
+            <p>Comunícate con el administrador del sistema.</p>
+          </div>
+          <button id="show-register" class="auth-switch" type="button">¿No tienes cuenta? Crear una</button>
+        </div>
+
+        <div id="register-panel" hidden>
+          <span class="eyebrow">NUEVA CUENTA</span>
+          <h2>Crear cuenta</h2>
+          <p class="login-description">Regístrate para consultar cursos y reservar espacios académicos.</p>
+
+          <form id="register-form">
+            <label for="register-name">Nombre completo</label>
+            <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+            <label for="register-email">Correo electrónico</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="register-password">Contraseña (mínimo 8 caracteres)</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            <p id="register-error" class="error-message" role="alert" hidden></p>
+            <button class="login-button" type="submit">
+              <span id="register-button-label">Crear cuenta</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <button id="show-login" class="auth-switch" type="button">Ya tengo una cuenta. Iniciar sesión</button>
+        </div>
+        <button id="explore-button" class="explore-button" type="button">Explorar espacios disponibles</button>
+      </div>
+      <footer class="login-footer">© 2026 Reserva de Espacios</footer>
+    </section>
+  </div>
+
+  <div id="app-view" class="app-layout" hidden>
+    <div id="sidebar-scrim" class="sidebar-scrim"></div>
+    <aside id="sidebar" class="sidebar">
+      <a class="sidebar-brand" href="#" data-section="inicio" aria-label="Ir al inicio">
+        <span class="sidebar-logo">RE</span>
+        <span><strong>RESERVA DE</strong><br><span>ESPACIOS</span></span>
+      </a>
+
+      <div id="sidebar-user" class="sidebar-user"></div>
+      <span class="menu-caption">MENÚ PRINCIPAL</span>
+      <nav id="sidebar-menu" class="sidebar-menu" aria-label="Navegación principal"></nav>
+      <div class="sidebar-bottom">
+        <button id="sidebar-login" type="button" hidden>↪ Iniciar sesión</button>
+        <button id="logout" type="button">↪ Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+        <div class="topbar-heading">
+          <span class="topbar-subtitle">PLATAFORMA UNIVERSITARIA</span>
+          <h1 id="page-title">Panel principal</h1>
+        </div>
+        <div id="topbar-user" class="topbar-user"></div>
+      </header>
+      <main class="page-content">
+        <p id="global-message" class="global-message" role="status" hidden></p>
+        <div id="page-content"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="api-url.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

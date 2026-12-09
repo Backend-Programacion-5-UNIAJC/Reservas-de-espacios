@@ -1,17 +1,35 @@
-version: '3.8'
-
 services:
-  db:
+  postgres:
     image: postgres:16-alpine
-    container_name: postgres_academia
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres       # Aquí puedes definir tu usuario
-      POSTGRES_PASSWORD: password123 # Aquí puedes definir tu contraseña
-      POSTGRES_DB: Academia_db
+      POSTGRES_USER: academia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-academia123}
+      POSTGRES_DB: academia_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academia -d academia_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://academia:${POSTGRES_PASSWORD:-academia123}@postgres:5432/academia_db
+      JWT_SECRET: ${JWT_SECRET:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5500}
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
 
 volumes:
   pgdata:

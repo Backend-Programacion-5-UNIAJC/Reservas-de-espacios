@@ -1,55 +1,55 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
-import { Space, SpaceInput } from '../models/space.model';
+import { ListSpacesQuery, SpaceInput, SpaceUpdate } from '../schemas/space.schema';
 
-const isNotFoundError = (error: unknown): boolean => {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2025'
-  );
-};
+export function findPage({ search, page, limit }: ListSpacesQuery) {
+  const where: Prisma.SpaceWhereInput = search
+    ? {
+      OR: [
+        { code: { contains: search, mode: 'insensitive' } },
+        { name: { contains: search, mode: 'insensitive' } },
+        { location: { contains: search, mode: 'insensitive' } },
+      ],
+    }
+    : {};
 
-export async function findAllSpaces(): Promise<Space[]> {
-  return prisma.space.findMany({
-    orderBy: { id: 'asc' },
-  });
+  return Promise.all([
+    prisma.space.findMany({
+      where,
+      orderBy: { id: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.space.count({ where }),
+  ]);
 }
 
-export async function findSpaceById(id: number): Promise<Space | null> {
-  return prisma.space.findUnique({
-    where: { id },
-  });
+export function findById(id: number) {
+  return prisma.space.findUnique({ where: { id } });
 }
 
-export async function createSpace(data: SpaceInput): Promise<Space> {
-  return prisma.space.create({
-    data,
-  });
+export function create(data: SpaceInput) {
+  return prisma.space.create({ data });
 }
 
-export async function updateSpace(
-  id: number,
-  data: Partial<SpaceInput>
-): Promise<Space | null> {
-  try {
-    return await prisma.space.update({
-      where: { id },
-      data,
-    });
-  } catch (error) {
-    if (isNotFoundError(error)) return null;
-    throw error;
-  }
+export function update(id: number, data: SpaceUpdate) {
+  return prisma.space.update({ where: { id }, data });
 }
 
-export async function removeSpace(id: number): Promise<boolean> {
-  try {
-    await prisma.space.delete({
-      where: { id },
-    });
-    return true;
-  } catch (error) {
-    if (isNotFoundError(error)) return false;
-    throw error;
-  }
+export function inTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
+  return prisma.$transaction(work);
+}
+
+export async function lockSpace(tx: Prisma.TransactionClient, id: number) {
+  const rows = await tx.$queryRaw<Array<{ id: number; isActive: boolean }>>`
+    SELECT id, "isActive" FROM "Space" WHERE id = ${id} FOR UPDATE`;
+  return rows[0] ?? null;
+}
+
+export function countReservations(tx: Prisma.TransactionClient, spaceId: number) {
+  return tx.reservation.count({ where: { spaceId } });
+}
+
+export function remove(tx: Prisma.TransactionClient, id: number) {
+  return tx.space.delete({ where: { id } });
 }
