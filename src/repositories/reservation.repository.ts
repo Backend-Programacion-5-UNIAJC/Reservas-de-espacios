@@ -1,54 +1,64 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
-import { Reservation, ReservationInput } from '../models/reservation.model';
 
-const isNotFoundError = (error: unknown): boolean => {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2025'
-  );
-};
+export type Transaction = Prisma.TransactionClient;
 
-export async function findAllReservations(): Promise<any[]> {
-  return prisma.reservation.findMany({
-    include: {
-      space: true,
-      course: true,
+export function inTransaction<T>(work: (tx: Transaction) => Promise<T>) {
+  return prisma.$transaction(work);
+}
+
+export async function lockSpace(tx: Transaction, spaceId: number) {
+  const rows = await tx.$queryRaw<Array<{ id: number; isActive: boolean }>>`
+    SELECT id, "isActive" FROM "Space" WHERE id = ${spaceId} FOR UPDATE`;
+  return rows[0] ?? null;
+}
+
+export function findOverlap(tx: Transaction, spaceId: number, startAt: Date, endAt: Date) {
+  return tx.reservation.findFirst({
+    where: {
+      spaceId,
+      status: 'CONFIRMED',
+      startAt: { lt: endAt },
+      endAt: { gt: startAt },
     },
-    orderBy: { id: 'asc' },
+    select: { id: true },
   });
 }
 
-export async function findReservationById(id: number): Promise<any | null> {
-  return prisma.reservation.findUnique({
+export function create(
+  tx: Transaction,
+  data: { userId: number; spaceId: number; startAt: Date; endAt: Date },
+) {
+  return tx.reservation.create({
+    data,
+    include: { space: { select: { id: true, code: true, name: true, location: true, capacity: true } } },
+  });
+}
+
+export function findById(id: number) {
+  return prisma.reservation.findUnique({ where: { id } });
+}
+
+export function cancel(id: number) {
+  return prisma.reservation.update({
     where: { id },
-    include: {
-      space: true,
-      course: true,
-    },
+    data: { status: 'CANCELLED' },
+    include: { space: { select: { id: true, code: true, name: true, location: true, capacity: true } } },
   });
 }
 
-export async function createReservation(data: ReservationInput): Promise<Reservation> {
-  return prisma.reservation.create({
-    data: {
-      date: new Date(data.date),
-      startTime: data.startTime,
-      endTime: data.endTime,
-      spaceId: Number(data.spaceId),
-      courseId: Number(data.courseId),
-    },
+export function findByUser(userId: number) {
+  return prisma.reservation.findMany({
+    where: { userId },
+    orderBy: { startAt: 'asc' },
+    include: { space: { select: { id: true, code: true, name: true, location: true, capacity: true } } },
   });
 }
 
-export async function removeReservation(id: number): Promise<boolean> {
-  try {
-    await prisma.reservation.delete({
-      where: { id },
-    });
-    return true;
-  } catch (error) {
-    if (isNotFoundError(error)) return false;
-    throw error;
-  }
+export function findBySpace(spaceId: number) {
+  return prisma.reservation.findMany({
+    where: { spaceId, status: 'CONFIRMED' },
+    orderBy: { startAt: 'asc' },
+    include: { user: { select: { id: true, name: true, email: true } } },
+  });
 }

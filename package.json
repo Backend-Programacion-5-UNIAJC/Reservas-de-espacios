@@ -1,12 +1,16 @@
 {
-  "name": "clase2-academiaapi",
+  "name": "reservas-espacios-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "API REST para reservas de espacios institucionales",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js"
+    "build": "prisma generate && tsc",
+    "start": "node dist/index.js",
+    "seed": "prisma db seed",
+    "migrate": "prisma migrate deploy",
+    "test": "jest --runInBand",
+    "test:unit": "jest --runInBand --config jest.unit.config.js"
   },
   "keywords": [],
   "author": "",
@@ -14,13 +18,35 @@
   "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
-    "prisma": "^6.19.3"
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "prisma": "^6.19.3",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.20.2",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "@types/swagger-ui-express": "^4.1.8",
+    "jest": "^30.5.2",
+    "pg": "^8.23.1",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
     "ts-node-dev": "^2.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

@@ -1,43 +1,28 @@
 import { Request, Response } from 'express';
-import * as instructorRepo from '../repositories/instructor.repository';
+import * as instructorService from '../services/instructor.service';
+import { AuthUser } from '../models/user.model';
+import { IdParams } from '../schemas/common.schema';
+import { ListInstructorsQuery } from '../schemas/instructor.schema';
 
-export const getInstructors = async (_req: Request, res: Response) => {
-  const instructors = await instructorRepo.getAllInstructors();
-  res.json(instructors);
-};
+export async function getInstructors(_req: Request, res: Response) {
+  const { instructors, total } = await instructorService.listInstructors(
+    res.locals.query as ListInstructorsQuery,
+    res.locals.user as AuthUser,
+  );
+  res.set('X-Total-Count', String(total)).status(200).json(instructors);
+}
 
-export const getInstructorById = async (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  const instructor = await instructorRepo.getInstructorById(id);
-  if (!instructor) return res.status(404).json({ message: 'Instructor no encontrado' });
-  res.json(instructor);
-};
+export async function createInstructor(req: Request, res: Response) {
+  res.status(201).json(await instructorService.createInstructor(req.body, res.locals.user as AuthUser));
+}
 
-export const createInstructor = async (req: Request, res: Response) => {
-  try {
-    const newInstructor = await instructorRepo.createInstructor(req.body);
-    res.status(201).json(newInstructor);
-  } catch (error) {
-    res.status(400).json({ message: 'Error al crear instructor', error });
-  }
-};
+export async function updateInstructor(req: Request, res: Response) {
+  const { id } = res.locals.params as IdParams;
+  res.status(200).json(await instructorService.updateInstructor(id, req.body, res.locals.user as AuthUser));
+}
 
-export const updateInstructor = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-    const updated = await instructorRepo.updateInstructor(id, req.body);
-    res.json(updated);
-  } catch (error) {
-    res.status(404).json({ message: 'No se pudo actualizar el instructor' });
-  }
-};
-
-export const deleteInstructor = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-    await instructorRepo.deleteInstructor(id);
-    res.status(204).send();
-  } catch (error) {
-    res.status(404).json({ message: 'No se pudo eliminar el instructor' });
-  }
-};
+export async function deleteInstructor(_req: Request, res: Response) {
+  const { id } = res.locals.params as IdParams;
+  await instructorService.deleteInstructor(id, res.locals.user as AuthUser);
+  res.status(204).send();
+}

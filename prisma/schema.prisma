@@ -7,39 +7,104 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Course {
-  id           Int           @id @default(autoincrement())
-  title        String
-  capacity     Int
+enum UserRole {
+  USER
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum EnrollmentStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  name       String
+  email      String     @unique
+  password   String
+  role       UserRole   @default(STUDENT)
+  student    Student?
+  instructor Instructor?
   reservations Reservation[]
+  createdAt  DateTime   @default(now())
+}
+
+// These models remain mapped to the earlier schema so existing records are preserved.
+model Student {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  userId      Int          @unique
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
 }
 
 model Instructor {
-  id        Int    @id @default(autoincrement())
-  name      String
-  email     String @unique
-  specialty String
+  id      Int      @id @default(autoincrement())
+  name    String
+  email   String   @unique
+  userId  Int      @unique
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses Course[]
+}
+
+model Course {
+  id           Int          @id @default(autoincrement())
+  title        String
+  capacity     Int
+  instructorId Int?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
+
+  @@index([title])
+  @@index([instructorId])
+}
+
+model Enrollment {
+  id         Int              @id @default(autoincrement())
+  studentId  Int
+  courseId   Int
+  status     EnrollmentStatus @default(CONFIRMED)
+  enrolledAt DateTime         @default(now())
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([courseId, status])
 }
 
 model Space {
   id           Int           @id @default(autoincrement())
-  name         String        @unique
-  capacity     Int
+  code         String        @unique
+  name         String
   location     String
-  reservations Reservation[]
+  capacity     Int
+  isActive     Boolean       @default(true)
   createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  reservations Reservation[]
+
+  @@index([name])
+  @@index([location])
 }
 
 model Reservation {
-  id           Int      @id @default(autoincrement())
-  date         DateTime
-  startTime    String
-  endTime      String
-  spaceId      Int
-  space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  courseId     Int
-  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id        Int               @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  startAt   DateTime
+  endAt     DateTime
+  status    ReservationStatus @default(CONFIRMED)
+  createdAt DateTime          @default(now())
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space             @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, status, startAt, endAt])
+  @@index([userId, status, startAt])
 }
