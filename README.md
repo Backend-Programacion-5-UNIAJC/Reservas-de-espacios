@@ -13,10 +13,10 @@ Distribución de módulos acordada para el proyecto:
 ## Enlaces de entrega
 
 - Repositorio: https://github.com/Backend-Programacion-5-UNIAJC/Reservas-de-espacios
-- API en Render: pendiente de crear y verificar el servicio (`https://reserva-espacios-api.onrender.com`).
-- Documentación Swagger: `https://reserva-espacios-api.onrender.com/api-docs` después del despliegue.
+- API en Render: https://reserva-espacios-api-z5ky.onrender.com
+- Documentación Swagger: https://reserva-espacios-api-z5ky.onrender.com/api-docs
 - Swagger local: `http://localhost:3000/api-docs`.
-- Frontend en Render: pendiente de crear y verificar el servicio (`https://reserva-espacios-web.onrender.com`).
+- Frontend en Render: https://reserva-espacios-web.onrender.com
 - Frontend local: `http://localhost:5500` (ver los comandos de inicio).
 
 ## Tecnologías
@@ -172,7 +172,7 @@ El archivo [`render.yaml`](render.yaml) define la base PostgreSQL, la API Docker
    Remove-Item Env:DATABASE_URL, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD
    ```
 
-5. Verifica `https://reserva-espacios-api.onrender.com/health` y `https://reserva-espacios-api.onrender.com/api-docs`; abre también el frontend.
+5. Verifica `https://reserva-espacios-api-z5ky.onrender.com/health` y `https://reserva-espacios-api-z5ky.onrender.com/api-docs`; abre también el frontend en `https://reserva-espacios-web.onrender.com`.
 6. Si Render asigna dominios distintos a los indicados en el Blueprint, actualiza `CORS_ORIGIN` de la API y la URL generada en la configuración de frontend, y vuelve a desplegar.
 
 El seed crea las cuentas de prueba de `USER`, `STUDENT` e `INSTRUCTOR` y crea el administrador con los valores de entorno indicados. La contraseña del administrador de este ejemplo es solo para la demostración; usa una distinta si el servicio va a contener datos reales.
